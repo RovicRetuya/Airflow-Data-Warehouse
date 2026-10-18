@@ -1,0 +1,205 @@
+[2025-12-30T13:42:31.017+0000] {local_task_job_runner.py:123} INFO - ::group::Pre task execution logs
+[2025-12-30T13:42:31.045+0000] {taskinstance.py:2612} INFO - Dependencies all met for dep_context=non-requeueable deps ti=<TaskInstance: 01_initialize_warehouse.create_tables manual__2025-12-30T13:42:29.916917+00:00 [queued]>
+[2025-12-30T13:42:31.059+0000] {taskinstance.py:2612} INFO - Dependencies all met for dep_context=requeueable deps ti=<TaskInstance: 01_initialize_warehouse.create_tables manual__2025-12-30T13:42:29.916917+00:00 [queued]>
+[2025-12-30T13:42:31.060+0000] {taskinstance.py:2865} INFO - Starting attempt 1 of 1
+[2025-12-30T13:42:31.074+0000] {taskinstance.py:2888} INFO - Executing <Task(PostgresOperator): create_tables> on 2025-12-30 13:42:29.916917+00:00
+[2025-12-30T13:42:31.091+0000] {logging_mixin.py:190} WARNING - /home/***/.local/lib/python3.12/site-packages/***/task/task_runner/standard_task_runner.py:70 DeprecationWarning: This process (pid=197) is multi-threaded, use of fork() may lead to deadlocks in the child.
+[2025-12-30T13:42:31.094+0000] {standard_task_runner.py:72} INFO - Started process 199 to run task
+[2025-12-30T13:42:31.091+0000] {standard_task_runner.py:104} INFO - Running: ['***', 'tasks', 'run', '01_initialize_warehouse', 'create_tables', 'manual__2025-12-30T13:42:29.916917+00:00', '--job-id', '3', '--raw', '--subdir', 'DAGS_FOLDER/01_initialize_warehouse.py', '--cfg-path', '/tmp/tmpqezt7ffr']
+[2025-12-30T13:42:31.095+0000] {standard_task_runner.py:105} INFO - Job 3: Subtask create_tables
+[2025-12-30T13:42:31.116+0000] {logging_mixin.py:190} WARNING - /home/***/.local/lib/python3.12/site-packages/***/settings.py:209 DeprecationWarning: The sql_alchemy_conn option in [core] has been moved to the sql_alchemy_conn option in [database] - the old setting has been used, but please update your config.
+[2025-12-30T13:42:31.183+0000] {task_command.py:467} INFO - Running <TaskInstance: 01_initialize_warehouse.create_tables manual__2025-12-30T13:42:29.916917+00:00 [running]> on host 5a6b4bb0d405
+[2025-12-30T13:42:31.304+0000] {taskinstance.py:3131} INFO - Exporting env vars: AIRFLOW_CTX_DAG_OWNER='***' AIRFLOW_CTX_DAG_ID='01_initialize_warehouse' AIRFLOW_CTX_TASK_ID='create_tables' AIRFLOW_CTX_EXECUTION_DATE='2025-12-30T13:42:29.916917+00:00' AIRFLOW_CTX_TRY_NUMBER='1' AIRFLOW_CTX_DAG_RUN_ID='manual__2025-12-30T13:42:29.916917+00:00'
+[2025-12-30T13:42:31.305+0000] {taskinstance.py:731} INFO - ::endgroup::
+[2025-12-30T13:42:31.362+0000] {sql.py:309} INFO - Executing: 
+    CREATE SCHEMA IF NOT EXISTS stg;
+    
+    -- 1. STAGING TABLES (Raw data from SQL Server lands here)
+    DROP TABLE IF EXISTS stg.Sales_Raw;
+    CREATE TABLE stg.Sales_Raw (
+        SalesID INT,
+        OrderDate DATE,
+        CustomerID INT,
+        ProductID INT,
+        OrderQty INT,
+        UnitPrice DECIMAL(18,4),
+        LineTotal DECIMAL(18,4),
+        TerritoryID INT
+    );
+
+    DROP TABLE IF EXISTS stg.Product_Raw;
+    CREATE TABLE stg.Product_Raw (
+        ProductID INT,
+        Name VARCHAR(255),
+        ProductNumber VARCHAR(50),
+        Color VARCHAR(50),
+        StandardCost DECIMAL(18,4),
+        ListPrice DECIMAL(18,4)
+    );
+
+    DROP TABLE IF EXISTS stg.Customer_Raw;
+    CREATE TABLE stg.Customer_Raw (
+        CustomerID INT,
+        FirstName VARCHAR(100),
+        LastName VARCHAR(100),
+        TerritoryID INT
+    );
+    
+    DROP TABLE IF EXISTS stg.Territory_Raw;
+    CREATE TABLE stg.Territory_Raw (
+        TerritoryID INT,
+        Name VARCHAR(100),
+        CountryRegionCode VARCHAR(10),
+        "Group" VARCHAR(100)
+    );
+
+    -- 2. DIMENSION TABLES (The Cleaned Star Schema)
+    CREATE TABLE IF NOT EXISTS DimProduct (
+        ProductKey SERIAL PRIMARY KEY,
+        ProductID INT,
+        ProductName VARCHAR(255),
+        ProductNumber VARCHAR(50),
+        Color VARCHAR(50),
+        ListPrice DECIMAL(18,4)
+    );
+
+    CREATE TABLE IF NOT EXISTS DimCustomer (
+        CustomerKey SERIAL PRIMARY KEY,
+        CustomerID INT,
+        FullName VARCHAR(255),
+        TerritoryID INT
+    );
+    
+    CREATE TABLE IF NOT EXISTS DimTerritory (
+        TerritoryKey SERIAL PRIMARY KEY,
+        TerritoryID INT,
+        TerritoryName VARCHAR(100),
+        CountryCode VARCHAR(10),
+        Region VARCHAR(100)
+    );
+
+    -- 3. FACT TABLE
+    CREATE TABLE IF NOT EXISTS FactSales (
+        SalesKey SERIAL PRIMARY KEY,
+        OrderDate DATE,
+        CustomerKey INT,
+        ProductKey INT,
+        TerritoryKey INT,
+        OrderQty INT,
+        UnitPrice DECIMAL(18,4),
+        TotalAmount DECIMAL(18,4)
+    );
+    
+[2025-12-30T13:42:31.376+0000] {base.py:84} INFO - Retrieving connection 'postgres_default'
+[2025-12-30T13:42:31.392+0000] {base.py:84} INFO - Retrieving connection 'postgres_default'
+[2025-12-30T13:42:31.396+0000] {sql.py:245} WARNING - This setter is for backward compatibility and should not be used.
+Since the introduction of connection property, the providers listed below breaks due to assigning value to self.connection in their __init__ method.
+* apache-***-providers-mysql<5.7.1
+* apache-***-providers-elasticsearch<5.5.1
+* apache-***-providers-postgres<5.13.0
+[2025-12-30T13:42:31.404+0000] {taskinstance.py:3310} ERROR - Task failed with exception
+Traceback (most recent call last):
+  File "/home/airflow/.local/lib/python3.12/site-packages/airflow/models/taskinstance.py", line 767, in _execute_task
+    result = _execute_callable(context=context, **execute_callable_kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/airflow/.local/lib/python3.12/site-packages/airflow/models/taskinstance.py", line 733, in _execute_callable
+    return ExecutionCallableRunner(
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/airflow/.local/lib/python3.12/site-packages/airflow/utils/operator_helpers.py", line 252, in run
+    return self.func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/airflow/.local/lib/python3.12/site-packages/airflow/models/baseoperator.py", line 406, in wrapper
+    return func(self, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/airflow/.local/lib/python3.12/site-packages/airflow/providers/common/sql/operators/sql.py", line 315, in execute
+    output = hook.run(
+             ^^^^^^^^^
+  File "/home/airflow/.local/lib/python3.12/site-packages/airflow/providers/common/sql/hooks/sql.py", line 759, in run
+    with self._create_autocommit_connection(autocommit) as conn:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/home/airflow/.local/lib/python3.12/site-packages/airflow/providers/common/sql/hooks/sql.py", line 869, in _create_autocommit_connection
+    with closing(self.get_conn()) as conn:
+                 ^^^^^^^^^^^^^^^
+  File "/home/airflow/.local/lib/python3.12/site-packages/airflow/providers/postgres/hooks/postgres.py", line 176, in get_conn
+    self.conn = psycopg2.connect(**conn_args)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/airflow/.local/lib/python3.12/site-packages/psycopg2/__init__.py", line 122, in connect
+    conn = _connect(dsn, connection_factory=connection_factory, **kwasync)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+psycopg2.OperationalError: connection to server at "postgres" (172.18.0.2), port 5432 failed: FATAL:  password authentication failed for user "postgres"
+
+[2025-12-30T13:42:31.430+0000] {taskinstance.py:1225} INFO - Marking task as FAILED. dag_id=01_initialize_warehouse, task_id=create_tables, run_id=manual__2025-12-30T13:42:29.916917+00:00, execution_date=20251230T134229, start_date=20251230T134231, end_date=20251230T134231
+[2025-12-30T13:42:31.446+0000] {taskinstance.py:340} INFO - ::group::Post task execution logs
+[2025-12-30T13:42:31.449+0000] {standard_task_runner.py:124} ERROR - Failed to execute job 3 for task create_tables (connection to server at "postgres" (172.18.0.2), port 5432 failed: FATAL:  password authentication failed for user "postgres"
+; 199)
+Traceback (most recent call last):
+  File "/home/airflow/.local/lib/python3.12/site-packages/airflow/task/task_runner/standard_task_runner.py", line 117, in _start_by_fork
+    ret = args.func(args, dag=self.dag)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/airflow/.local/lib/python3.12/site-packages/airflow/cli/cli_config.py", line 49, in command
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/airflow/.local/lib/python3.12/site-packages/airflow/utils/cli.py", line 115, in wrapper
+    return f(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^
+  File "/home/airflow/.local/lib/python3.12/site-packages/airflow/cli/commands/task_command.py", line 483, in task_run
+    task_return_code = _run_task_by_selected_method(args, _dag, ti)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/airflow/.local/lib/python3.12/site-packages/airflow/cli/commands/task_command.py", line 256, in _run_task_by_selected_method
+    return _run_raw_task(args, ti)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/airflow/.local/lib/python3.12/site-packages/airflow/cli/commands/task_command.py", line 341, in _run_raw_task
+    return ti._run_raw_task(
+           ^^^^^^^^^^^^^^^^^
+  File "/home/airflow/.local/lib/python3.12/site-packages/airflow/utils/session.py", line 97, in wrapper
+    return func(*args, session=session, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/airflow/.local/lib/python3.12/site-packages/airflow/models/taskinstance.py", line 3004, in _run_raw_task
+    return _run_raw_task(
+           ^^^^^^^^^^^^^^
+  File "/home/airflow/.local/lib/python3.12/site-packages/airflow/models/taskinstance.py", line 273, in _run_raw_task
+    TaskInstance._execute_task_with_callbacks(
+  File "/home/airflow/.local/lib/python3.12/site-packages/airflow/models/taskinstance.py", line 3158, in _execute_task_with_callbacks
+    result = self._execute_task(context, task_orig)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/airflow/.local/lib/python3.12/site-packages/airflow/models/taskinstance.py", line 3182, in _execute_task
+    return _execute_task(self, context, task_orig)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/airflow/.local/lib/python3.12/site-packages/airflow/models/taskinstance.py", line 767, in _execute_task
+    result = _execute_callable(context=context, **execute_callable_kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/airflow/.local/lib/python3.12/site-packages/airflow/models/taskinstance.py", line 733, in _execute_callable
+    return ExecutionCallableRunner(
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/airflow/.local/lib/python3.12/site-packages/airflow/utils/operator_helpers.py", line 252, in run
+    return self.func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/airflow/.local/lib/python3.12/site-packages/airflow/models/baseoperator.py", line 406, in wrapper
+    return func(self, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/airflow/.local/lib/python3.12/site-packages/airflow/providers/common/sql/operators/sql.py", line 315, in execute
+    output = hook.run(
+             ^^^^^^^^^
+  File "/home/airflow/.local/lib/python3.12/site-packages/airflow/providers/common/sql/hooks/sql.py", line 759, in run
+    with self._create_autocommit_connection(autocommit) as conn:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/home/airflow/.local/lib/python3.12/site-packages/airflow/providers/common/sql/hooks/sql.py", line 869, in _create_autocommit_connection
+    with closing(self.get_conn()) as conn:
+                 ^^^^^^^^^^^^^^^
+  File "/home/airflow/.local/lib/python3.12/site-packages/airflow/providers/postgres/hooks/postgres.py", line 176, in get_conn
+    self.conn = psycopg2.connect(**conn_args)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/airflow/.local/lib/python3.12/site-packages/psycopg2/__init__.py", line 122, in connect
+    conn = _connect(dsn, connection_factory=connection_factory, **kwasync)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+psycopg2.OperationalError: connection to server at "postgres" (172.18.0.2), port 5432 failed: FATAL:  password authentication failed for user "postgres"
+
+[2025-12-30T13:42:31.472+0000] {local_task_job_runner.py:266} INFO - Task exited with return code 1
+[2025-12-30T13:42:31.502+0000] {taskinstance.py:3900} INFO - 0 downstream tasks scheduled from follow-on schedule check
+[2025-12-30T13:42:31.505+0000] {local_task_job_runner.py:245} INFO - ::endgroup::

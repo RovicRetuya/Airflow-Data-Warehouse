@@ -1,0 +1,30 @@
+[2026-01-03T04:10:37.966+0000] {local_task_job_runner.py:123} INFO - ::group::Pre task execution logs
+[2026-01-03T04:10:38.007+0000] {taskinstance.py:2612} INFO - Dependencies all met for dep_context=non-requeueable deps ti=<TaskInstance: 02_adventureworks_etl.load_products_raw manual__2026-01-03T04:10:36.660114+00:00 [queued]>
+[2026-01-03T04:10:38.023+0000] {taskinstance.py:2612} INFO - Dependencies all met for dep_context=requeueable deps ti=<TaskInstance: 02_adventureworks_etl.load_products_raw manual__2026-01-03T04:10:36.660114+00:00 [queued]>
+[2026-01-03T04:10:38.025+0000] {taskinstance.py:2865} INFO - Starting attempt 1 of 2
+[2026-01-03T04:10:38.050+0000] {taskinstance.py:2888} INFO - Executing <Task(PythonOperator): load_products_raw> on 2026-01-03 04:10:36.660114+00:00
+[2026-01-03T04:10:38.070+0000] {logging_mixin.py:190} WARNING - /home/***/.local/lib/python3.12/site-packages/***/task/task_runner/standard_task_runner.py:70 DeprecationWarning: This process (pid=731) is multi-threaded, use of fork() may lead to deadlocks in the child.
+[2026-01-03T04:10:38.073+0000] {standard_task_runner.py:72} INFO - Started process 734 to run task
+[2026-01-03T04:10:38.070+0000] {standard_task_runner.py:104} INFO - Running: ['***', 'tasks', 'run', '02_adventureworks_etl', 'load_products_raw', 'manual__2026-01-03T04:10:36.660114+00:00', '--job-id', '101', '--raw', '--subdir', 'DAGS_FOLDER/02_adventureworks_etl.py', '--cfg-path', '/tmp/tmpc4h1pma7']
+[2026-01-03T04:10:38.077+0000] {standard_task_runner.py:105} INFO - Job 101: Subtask load_products_raw
+[2026-01-03T04:10:38.111+0000] {logging_mixin.py:190} WARNING - /home/***/.local/lib/python3.12/site-packages/***/settings.py:209 DeprecationWarning: The sql_alchemy_conn option in [core] has been moved to the sql_alchemy_conn option in [database] - the old setting has been used, but please update your config.
+[2026-01-03T04:10:38.213+0000] {task_command.py:467} INFO - Running <TaskInstance: 02_adventureworks_etl.load_products_raw manual__2026-01-03T04:10:36.660114+00:00 [running]> on host 5a6b4bb0d405
+[2026-01-03T04:10:38.388+0000] {taskinstance.py:3131} INFO - Exporting env vars: AIRFLOW_CTX_DAG_OWNER='***' AIRFLOW_CTX_DAG_ID='02_adventureworks_etl' AIRFLOW_CTX_TASK_ID='load_products_raw' AIRFLOW_CTX_EXECUTION_DATE='2026-01-03T04:10:36.660114+00:00' AIRFLOW_CTX_TRY_NUMBER='1' AIRFLOW_CTX_DAG_RUN_ID='manual__2026-01-03T04:10:36.660114+00:00'
+[2026-01-03T04:10:38.391+0000] {taskinstance.py:731} INFO - ::endgroup::
+[2026-01-03T04:10:38.443+0000] {base.py:84} INFO - Retrieving connection 'mssql_default'
+[2026-01-03T04:10:38.487+0000] {sql.py:806} INFO - Running statement: SELECT ProductID, Name, ProductNumber, Color, StandardCost, ListPrice FROM Production.Product, parameters: None
+[2026-01-03T04:10:38.519+0000] {logging_mixin.py:190} INFO - Extracted 504 rows from SQL Server.
+[2026-01-03T04:10:38.534+0000] {base.py:84} INFO - Retrieving connection 'postgres_default'
+[2026-01-03T04:10:38.535+0000] {sql.py:245} WARNING - This setter is for backward compatibility and should not be used.
+Since the introduction of connection property, the providers listed below breaks due to assigning value to self.connection in their __init__ method.
+* apache-***-providers-mysql<5.7.1
+* apache-***-providers-elasticsearch<5.5.1
+* apache-***-providers-postgres<5.13.0
+[2026-01-03T04:10:38.769+0000] {logging_mixin.py:190} INFO - Loaded 504 rows into stg.Product_Raw.
+[2026-01-03T04:10:38.770+0000] {python.py:240} INFO - Done. Returned value was: None
+[2026-01-03T04:10:38.790+0000] {taskinstance.py:340} INFO - ::group::Post task execution logs
+[2026-01-03T04:10:38.791+0000] {taskinstance.py:352} INFO - Marking task as SUCCESS. dag_id=02_adventureworks_etl, task_id=load_products_raw, run_id=manual__2026-01-03T04:10:36.660114+00:00, execution_date=20260103T041036, start_date=20260103T041038, end_date=20260103T041038
+[2026-01-03T04:10:38.857+0000] {local_task_job_runner.py:266} INFO - Task exited with return code 0
+[2026-01-03T04:10:38.876+0000] {logging_mixin.py:190} WARNING - /home/***/.local/lib/python3.12/site-packages/***/models/baseoperator.py:1378 AirflowProviderDeprecationWarning: Call to deprecated class PostgresOperator. (Please use `***.providers.common.sql.operators.sql.SQLExecuteQueryOperator`.Also, you can provide `hook_params={'schema': <database>}`.)
+[2026-01-03T04:10:38.912+0000] {taskinstance.py:3900} INFO - 1 downstream tasks scheduled from follow-on schedule check
+[2026-01-03T04:10:38.917+0000] {local_task_job_runner.py:245} INFO - ::endgroup::

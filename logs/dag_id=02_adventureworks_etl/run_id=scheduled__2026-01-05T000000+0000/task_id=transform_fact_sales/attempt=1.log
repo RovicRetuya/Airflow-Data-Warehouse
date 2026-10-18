@@ -1,0 +1,59 @@
+[2026-01-06T04:20:35.711+0000] {local_task_job_runner.py:123} INFO - ::group::Pre task execution logs
+[2026-01-06T04:20:35.729+0000] {taskinstance.py:2612} INFO - Dependencies all met for dep_context=non-requeueable deps ti=<TaskInstance: 02_adventureworks_etl.transform_fact_sales scheduled__2026-01-05T00:00:00+00:00 [queued]>
+[2026-01-06T04:20:35.737+0000] {taskinstance.py:2612} INFO - Dependencies all met for dep_context=requeueable deps ti=<TaskInstance: 02_adventureworks_etl.transform_fact_sales scheduled__2026-01-05T00:00:00+00:00 [queued]>
+[2026-01-06T04:20:35.737+0000] {taskinstance.py:2865} INFO - Starting attempt 1 of 2
+[2026-01-06T04:20:35.751+0000] {taskinstance.py:2888} INFO - Executing <Task(PostgresOperator): transform_fact_sales> on 2026-01-05 00:00:00+00:00
+[2026-01-06T04:20:35.763+0000] {logging_mixin.py:190} WARNING - /home/***/.local/lib/python3.12/site-packages/***/task/task_runner/standard_task_runner.py:70 DeprecationWarning: This process (pid=271) is multi-threaded, use of fork() may lead to deadlocks in the child.
+[2026-01-06T04:20:35.762+0000] {standard_task_runner.py:104} INFO - Running: ['***', 'tasks', 'run', '02_adventureworks_etl', 'transform_fact_sales', 'scheduled__2026-01-05T00:00:00+00:00', '--job-id', '142', '--raw', '--subdir', 'DAGS_FOLDER/02_adventureworks_etl.py', '--cfg-path', '/tmp/tmpnoyrq0ub']
+[2026-01-06T04:20:35.765+0000] {standard_task_runner.py:72} INFO - Started process 272 to run task
+[2026-01-06T04:20:35.765+0000] {standard_task_runner.py:105} INFO - Job 142: Subtask transform_fact_sales
+[2026-01-06T04:20:35.780+0000] {logging_mixin.py:190} WARNING - /home/***/.local/lib/python3.12/site-packages/***/settings.py:209 DeprecationWarning: The sql_alchemy_conn option in [core] has been moved to the sql_alchemy_conn option in [database] - the old setting has been used, but please update your config.
+[2026-01-06T04:20:35.832+0000] {task_command.py:467} INFO - Running <TaskInstance: 02_adventureworks_etl.transform_fact_sales scheduled__2026-01-05T00:00:00+00:00 [running]> on host 5a6b4bb0d405
+[2026-01-06T04:20:35.835+0000] {logging_mixin.py:190} WARNING - /home/***/.local/lib/python3.12/site-packages/***/settings.py:470 DeprecationWarning: The sql_alchemy_conn option in [core] has been moved to the sql_alchemy_conn option in [database] - the old setting has been used, but please update your config.
+[2026-01-06T04:20:35.932+0000] {taskinstance.py:3131} INFO - Exporting env vars: AIRFLOW_CTX_DAG_OWNER='***' AIRFLOW_CTX_DAG_ID='02_adventureworks_etl' AIRFLOW_CTX_TASK_ID='transform_fact_sales' AIRFLOW_CTX_EXECUTION_DATE='2026-01-05T00:00:00+00:00' AIRFLOW_CTX_TRY_NUMBER='1' AIRFLOW_CTX_DAG_RUN_ID='scheduled__2026-01-05T00:00:00+00:00'
+[2026-01-06T04:20:35.933+0000] {taskinstance.py:731} INFO - ::endgroup::
+[2026-01-06T04:20:35.947+0000] {sql.py:309} INFO - Executing: 
+            TRUNCATE TABLE FactSales;
+            INSERT INTO FactSales (OrderDate, CustomerKey, ProductKey, TerritoryKey, OrderQty, UnitPrice, TotalAmount)
+            SELECT 
+                s.OrderDate,
+                c.CustomerKey,
+                p.ProductKey,
+                t.TerritoryKey,
+                s.OrderQty,
+                s.UnitPrice,
+                s.LineTotal
+            FROM stg.Sales_Raw s
+            LEFT JOIN DimCustomer c ON s.CustomerID = c.CustomerID
+            LEFT JOIN DimProduct p ON s.ProductID = p.ProductID
+            LEFT JOIN DimTerritory t ON s.TerritoryID = t.TerritoryID;
+        
+[2026-01-06T04:20:35.958+0000] {base.py:84} INFO - Retrieving connection 'postgres_default'
+[2026-01-06T04:20:35.967+0000] {base.py:84} INFO - Retrieving connection 'postgres_default'
+[2026-01-06T04:20:35.968+0000] {sql.py:245} WARNING - This setter is for backward compatibility and should not be used.
+Since the introduction of connection property, the providers listed below breaks due to assigning value to self.connection in their __init__ method.
+* apache-***-providers-mysql<5.7.1
+* apache-***-providers-elasticsearch<5.5.1
+* apache-***-providers-postgres<5.13.0
+[2026-01-06T04:20:35.973+0000] {sql.py:806} INFO - Running statement: 
+            TRUNCATE TABLE FactSales;
+            INSERT INTO FactSales (OrderDate, CustomerKey, ProductKey, TerritoryKey, OrderQty, UnitPrice, TotalAmount)
+            SELECT 
+                s.OrderDate,
+                c.CustomerKey,
+                p.ProductKey,
+                t.TerritoryKey,
+                s.OrderQty,
+                s.UnitPrice,
+                s.LineTotal
+            FROM stg.Sales_Raw s
+            LEFT JOIN DimCustomer c ON s.CustomerID = c.CustomerID
+            LEFT JOIN DimProduct p ON s.ProductID = p.ProductID
+            LEFT JOIN DimTerritory t ON s.TerritoryID = t.TerritoryID;
+        , parameters: None
+[2026-01-06T04:20:36.771+0000] {sql.py:818} INFO - Rows affected: 273030
+[2026-01-06T04:20:36.798+0000] {taskinstance.py:340} INFO - ::group::Post task execution logs
+[2026-01-06T04:20:36.799+0000] {taskinstance.py:352} INFO - Marking task as SUCCESS. dag_id=02_adventureworks_etl, task_id=transform_fact_sales, run_id=scheduled__2026-01-05T00:00:00+00:00, execution_date=20260105T000000, start_date=20260106T042035, end_date=20260106T042036
+[2026-01-06T04:20:36.865+0000] {local_task_job_runner.py:266} INFO - Task exited with return code 0
+[2026-01-06T04:20:36.881+0000] {taskinstance.py:3900} INFO - 0 downstream tasks scheduled from follow-on schedule check
+[2026-01-06T04:20:36.883+0000] {local_task_job_runner.py:245} INFO - ::endgroup::
